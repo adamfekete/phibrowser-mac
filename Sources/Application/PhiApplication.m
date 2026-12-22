@@ -42,6 +42,10 @@
     }
   
     
+    if (event.type == NSEventTypeScrollWheel && [PictureInPictureSwipe routeScroll:event]) {
+        return;
+    }
+
     // Native text views, including NSTextField's field editor, need AppKit's
     // default input-source switching. Chromium handles these keys downstream
     // after receiving them directly through the key window.
