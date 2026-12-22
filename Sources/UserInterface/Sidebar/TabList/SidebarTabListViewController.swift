@@ -253,6 +253,7 @@ class SidebarTabListViewController: NSViewController {
     private let tabSectionController = TabSectionController()
     private let separatorItem = SeparatorItem()
     private lazy var spaceRootItem = SpaceRootSidebarItem(browserState: browserState)
+    private lazy var pullRequestFolderItem = PullRequestFolderSidebarItem(browserState: browserState)
     private var lastSelectedItem: SidebarItem?
     
     private lazy var bookmarkSectionController: BookmarkSectionController = {
@@ -604,6 +605,17 @@ class SidebarTabListViewController: NSViewController {
             .sink { [weak self] _ in self?.applySpaceRootExpansion(animated: true) }
             .store(in: &cancellables)
 
+        browserState.pullRequestFolderStore.objectWillChange
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refreshAllItems() }
+            .store(in: &cancellables)
+
+        browserState.$tabs.map { _ in () }
+            .merge(with: browserState.$focusingTab.map { _ in () })
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.updatePullRequestRows() }
+            .store(in: &cancellables)
+
         browserState.$groupOverviewState
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -805,6 +817,7 @@ class SidebarTabListViewController: NSViewController {
                 guard let self else { return }
                 guard didUpdateDataSource else { return }
                 self.restoreSpaceRootExpansion(animated: animateSpaceRootExpansion)
+                self.restorePullRequestFolderExpansion()
                 self.selectActiveTab()
                 self.applyFocusingSelection(for: self.browserState.focusingTab)
 
@@ -922,6 +935,10 @@ class SidebarTabListViewController: NSViewController {
         spaceRootItem.childrenItems = bookmarkSectionController.bookmarkItems
         if showBookmarks && !browserState.isIncognito && spaceRootItem.hasChildren {
             items.append(spaceRootItem)
+        }
+        if browserState.showsPullRequestFolder {
+            pullRequestFolderItem.update()
+            items.append(pullRequestFolderItem)
         }
         if !tabSectionController.tabItems.isEmpty {
             items.append(separatorItem)
@@ -1345,7 +1362,8 @@ class SidebarTabListViewController: NSViewController {
         let bookmark = bookmarkForRow(clickedRow)
         // A fast second click arrives here instead of `action`; folders and the
         // Space root toggle on every click.
-        if bookmark?.isFolder == true || sender.item(atRow: clickedRow) is SpaceRootSidebarItem {
+        if bookmark?.isFolder == true || sender.item(atRow: clickedRow) is SpaceRootSidebarItem
+            || sender.item(atRow: clickedRow) is PullRequestFolderSidebarItem {
             outlineViewClicked(sender)
             return
         }
@@ -1877,6 +1895,10 @@ extension SidebarTabListViewController: NSOutlineViewDataSource {
             index = SidebarNewTabDropResolver.rootDropIndex(
                 forDropOnButtonAt: buttonIndex, buttonAtTop: browserState.opensNewTabsAtTop)
             outlineView.setDropItem(nil, dropChildIndex: index)
+        }
+        if let itemType = (item as? SidebarItem)?.itemType, itemType == .pullRequestFolder || itemType == .pullRequest {
+            clearDropFeedback()
+            return []
         }
         let originalResolvedItem: Any? = {
             if let provider = item as? UnderlyingBookmarkProviding { return provider.underlyingBookmark }
@@ -4087,7 +4109,7 @@ extension SidebarTabListViewController: NSOutlineViewDelegate {
             // Group rows animate their height. Keep the cell attached to all
             // four edges so its header stays at the top throughout the animation.
             return InsetTableRowView(insets: NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0))
-        case .spaceRoot, .tab, .newTabButton, .separator, .split:
+        case .spaceRoot, .tab, .newTabButton, .separator, .split, .pullRequestFolder, .pullRequest:
             let identifier = NSUserInterfaceItemIdentifier("SidebarRow")
             if let rowView = outlineView.makeView(withIdentifier: identifier, owner: self) as? NSTableRowView {
                 return rowView
@@ -4188,6 +4210,28 @@ extension SidebarTabListViewController: NSOutlineViewDelegate {
             splitCell.owner = self
             splitCell.browserState = browserState
             cellView = splitCell
+
+        case .pullRequestFolder:
+            let identifier = NSUserInterfaceItemIdentifier("PullRequestFolderCell")
+            let folderCell = outlineView.makeView(withIdentifier: identifier, owner: self) as? PullRequestFolderCellView
+                ?? PullRequestFolderCellView()
+            folderCell.identifier = identifier
+            folderCell.browserState = browserState
+            folderCell.onHover = { [weak self] in self?.refreshPullRequestsOnIntent() }
+            folderCell.onToggle = { [weak self] in
+                guard let self else { return }
+                self.toggleItemExpanded(self.pullRequestFolderItem)
+            }
+            cellView = folderCell
+
+        case .pullRequest:
+            let identifier = NSUserInterfaceItemIdentifier("PullRequestCell")
+            let pullRequestCell = outlineView.makeView(withIdentifier: identifier, owner: self) as? PullRequestCellView
+                ?? PullRequestCellView()
+            pullRequestCell.identifier = identifier
+            pullRequestCell.browserState = browserState
+            pullRequestCell.onHover = { [weak self] in self?.refreshPullRequestsOnIntent() }
+            cellView = pullRequestCell
 
         }
         
@@ -4390,6 +4434,11 @@ extension SidebarTabListViewController: SidebarTabListItemOwner {
         if item is SpaceRootSidebarItem {
             browserState.isBookmarkRootExpanded.toggle()
             return
+        }
+        if let folder = item as? PullRequestFolderSidebarItem {
+            let expands = !outlineView.isItemExpanded(folder)
+            folder.setExpanded(expands)
+            if expands { refreshPullRequestsOnIntent() }
         }
         if let folder = item as? Bookmark, folder.isFolder {
             userInitiatedToggleFolderGuid = folder.guid
@@ -4728,6 +4777,33 @@ extension SidebarTabListViewController {
             if outlineView.isItemExpanded(spaceRootItem) {
                 animateSpaceRootChange(expanded: false, animated: animated)
             }
+        }
+    }
+
+    /// Opening, closing or switching pages changes the folder's rows without
+    /// changing the tab list.
+    private func updatePullRequestRows() {
+        guard browserState.showsPullRequestFolder else { return }
+        if pullRequestFolderItem.update() { refreshAllItems() }
+        applyPullRequestSelection()
+    }
+
+    private func applyPullRequestSelection() {
+        guard let tab = browserState.focusingTab, pullRequestFolderItem.row(owning: tab) != nil else { return }
+        applyFocusingSelection(for: tab)
+    }
+
+    private func refreshPullRequestsOnIntent() {
+        browserState.pullRequestFolderStore.refreshOnIntent(profileId: browserState.profileId)
+    }
+
+    private func restorePullRequestFolderExpansion() {
+        guard allItems.contains(where: { $0 === pullRequestFolderItem }),
+              outlineView.isItemExpanded(pullRequestFolderItem) != pullRequestFolderItem.isExpanded else { return }
+        if pullRequestFolderItem.isExpanded {
+            outlineView.expandItem(pullRequestFolderItem)
+        } else {
+            outlineView.collapseItem(pullRequestFolderItem)
         }
     }
 
@@ -5252,6 +5328,9 @@ extension SidebarTabListViewController {
                 return (groupItem, tab)
             }
         }
+        if let row = pullRequestFolderItem.row(owning: tab) {
+            return outlineView.row(forItem: row) >= 0 ? (row, nil) : nil
+        }
         guard let bookmark = backingBookmark(of: tab) else { return nil }
         if let presentation = focusedBookmarkPresentation,
            presentation.proxy.underlyingBookmark.guid == bookmark.guid {
@@ -5483,6 +5562,19 @@ extension SidebarTabListViewController {
             if shouldScroll {
                 lastScrolledFocusingItemId = scrollTargetId
                 scheduleScrollToVisible(forItem: item)
+            }
+            return
+        }
+
+        if let row = pullRequestFolderItem.row(owning: tab) {
+            guard outlineView.row(forItem: row) >= 0 else {
+                clearFocusingSelection()
+                return
+            }
+            selectItem(row)
+            if shouldScroll {
+                lastScrolledFocusingItemId = scrollTargetId
+                scheduleScrollToVisible(forItem: row)
             }
             return
         }
@@ -6318,6 +6410,8 @@ extension SidebarTabListViewController: SideBarOutlineViewDelegate {
         }
         if let bookmark = bookmark(from: item), !bookmark.isFolder {
             browserState.closeBookmark(bookmark)
+        } else if let pullRequest = item as? PullRequestSidebarItem {
+            pullRequest.closePage()
         } else if let tab = item as? Tab {
             if tab.isPinned {
                 browserState.closeOpenPinnedTab(tab)

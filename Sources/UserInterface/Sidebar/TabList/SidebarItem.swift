@@ -80,6 +80,9 @@ enum SidebarItemType {
     /// into one row so the split reads as one item; clicking a segment
     /// focuses that pane.
     case split
+    /// The live folder of GitHub pull requests and the rows inside it.
+    case pullRequestFolder
+    case pullRequest
 }
 
 /// Sidebar row that represents a non-pinned split as a single merged
