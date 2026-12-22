@@ -169,13 +169,14 @@ final class CloseTabsUndoCommand: SpaceUndoCommand {
 @MainActor
 extension BrowserState {
     /// Remembers a user close of `tabs`; it becomes one history entry when
-    /// Chromium confirms the first removal. Pinned and bookmark tabs keep
+    /// Chromium confirms the first removal. Pinned, bookmark and pull request tabs keep
     /// their entry when closed, so their closes are not recorded.
     func expectUndoableClose(of tabs: [Tab], kind: CloseTabsUndoCommand.Kind = .closeTabs) {
         guard !SpaceUndoCenter.shared.isApplying, recordsCloseUndo else { return }
         let pinnedGuids = Set(pinnedTabs.compactMap(\.guidInLocalDB))
         let closing = tabs.filter { tab in
             !tab.isPinned && !pinnedGuids.contains(tab.guidInLocalDB ?? "") && !isBookmarkBackedTab(tab)
+                && pullRequestURL(owning: tab) == nil
         }
         guard !closing.isEmpty else { return }
         let command = CloseTabsUndoCommand(kind: kind, tabs: closing, state: self)

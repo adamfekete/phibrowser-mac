@@ -40062,6 +40062,18 @@
         }
       }
     },
+    "common.tabAreaContextMenu.pullRequestFolderAction" : {
+      "comment" : "Tab area context menu - Checked item that shows or hides the sidebar folder of the user's GitHub pull requests in this Space",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "GitHub Pull Requests"
+          }
+        }
+      }
+    },
     "common.tabAreaContextMenu.reopenClosedTabAction" : {
       "comment" : "Tab area context menu - Reopen the last closed tab",
       "extractionState" : "extracted_with_value",
@@ -121873,6 +121885,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將分頁拖曳到這裡，或從分頁列表釘選"
+          }
+        }
+      }
+    },
+    "sidebar.pullRequestFolder.closePageAction" : {
+      "comment" : "Sidebar pull request folder - Tooltip of the minus button that closes a pull request's open page; its row stays",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close Page"
+          }
+        }
+      }
+    },
+    "sidebar.pullRequestFolder.empty" : {
+      "comment" : "Sidebar pull request folder - Row shown when the user has no open pull requests or review requests",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No open pull requests"
+          }
+        }
+      }
+    },
+    "sidebar.pullRequestFolder.loading" : {
+      "comment" : "Sidebar pull request folder - Row shown until the first pull requests arrive",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Loading…"
+          }
+        }
+      }
+    },
+    "sidebar.pullRequestFolder.openGitHubAction" : {
+      "comment" : "Sidebar pull request folder context menu - Open GitHub's own pull request page",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open Pull Requests on GitHub"
+          }
+        }
+      }
+    },
+    "sidebar.pullRequestFolder.refreshAction" : {
+      "comment" : "Sidebar pull request folder context menu - Fetch the pull requests again",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Refresh"
+          }
+        }
+      }
+    },
+    "sidebar.pullRequestFolder.removeAction" : {
+      "comment" : "Sidebar pull request folder context menu - Stop showing the folder in this Space",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remove Folder"
+          }
+        }
+      }
+    },
+    "sidebar.pullRequestFolder.requestFailed" : {
+      "comment" : "Sidebar pull request folder - Row shown above the last known pull requests when refreshing them failed",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn’t update from GitHub"
+          }
+        }
+      }
+    },
+    "sidebar.pullRequestFolder.signedOut" : {
+      "comment" : "Sidebar pull request folder - Row shown when the browser profile is not signed in to GitHub; clicking it opens GitHub's sign-in page",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sign In to GitHub"
+          }
+        }
+      }
+    },
+    "sidebar.pullRequestFolder.title" : {
+      "comment" : "Sidebar pull request folder - Name of the folder that lists the user's open GitHub pull requests",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pull Requests"
           }
         }
       }

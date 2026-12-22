@@ -257,7 +257,15 @@ extension BrowserState {
             ))
         }
 
-        // 3) normal open tabs
+        // 3) open pages of the Pull Requests folder
+        for tab in tabs where pullRequestURL(owning: tab) != nil {
+            candidates.append(.init(
+                focus: { tab.webContentWrapper?.setAsActiveTab() },
+                matchesCurrent: { $0.guid == tab.guid }
+            ))
+        }
+
+        // 4) normal open tabs
         for tab in normalTabs {
             candidates.append(.init(
                 focus: { tab.webContentWrapper?.setAsActiveTab() },

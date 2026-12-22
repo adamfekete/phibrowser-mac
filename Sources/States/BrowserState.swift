@@ -653,6 +653,7 @@ class BrowserState {
     /// to both. A missed distinction fails safe: the Incognito Space behaves
     /// like an incognito window.
     let isIncognito: Bool
+    let pullRequestFolderStore: PullRequestFolderStore
     /// True only for the Incognito Space's window, backed by its own
     /// dedicated OTR profile. Refines `isIncognito` where the two kinds
     /// differ: the Incognito Space's window lives inside a Space slot and
@@ -896,8 +897,10 @@ class BrowserState {
          isKioskWindow: Bool = false,
          isAgentSpace: Bool = false,
          aiChatPanelBridge: AIChatPanelBridging = LiveAIChatPanelBridge(),
-         tabGroupBridge: TabGroupBridging = LiveTabGroupBridge()) {
+         tabGroupBridge: TabGroupBridging = LiveTabGroupBridge(),
+         pullRequestFolderStore: PullRequestFolderStore = .shared) {
         self.windowId = windowId
+        self.pullRequestFolderStore = pullRequestFolderStore
         self.aiChatPanelBridge = aiChatPanelBridge
         self.tabGroupBridge = tabGroupBridge
         self.localStore = localStore
@@ -941,6 +944,15 @@ class BrowserState {
                 .store(in: &cancellables)
             _ = extensionManager
             tabSharingState.start()
+
+            pullRequestFolderStore.$spaceIds
+                .dropFirst()
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in
+                    self?.releasePullRequestTabsIfFolderRemoved()
+                    self?.updateNormalTabs()
+                }
+                .store(in: &cancellables)
 
             NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
                 .receive(on: DispatchQueue.main)
@@ -1344,6 +1356,7 @@ class BrowserState {
         let normalGuids = Set(normalTabs.map(\.guid))
         return tabs.compactMap { tab in
             if tab.isPinned { return (tab, "pinned") }
+            if pullRequestURL(owning: tab) != nil { return (tab, "normal") }
             if let localGuid = tab.guidInLocalDB, !localGuid.isEmpty {
                 if openedPinnedGuids.contains(localGuid) { return (tab, "pinned") }
                 if openedBookmarkGuids.contains(localGuid) { return (tab, "bookmark") }
@@ -1392,7 +1405,7 @@ class BrowserState {
                     }
                 }
             }
-            if tab.isPinned {
+            if tab.isPinned || pullRequestURL(owning: tab) != nil {
                 return nil
             }
             if !traditionalLayout,
@@ -3966,7 +3979,7 @@ class BrowserState {
     /// A pinned tab or a Bookmark Tab, the tabs Chromium never puts in a tab
     /// group. A regular tab that only carries a Peek marker is neither.
     private func isPinnedOrBookmarkTab(_ tab: Tab) -> Bool {
-        if tab.isPinned || isBookmarkBackedTab(tab) { return true }
+        if tab.isPinned || isBookmarkBackedTab(tab) || pullRequestURL(owning: tab) != nil { return true }
         guard let localGuid = tab.guidInLocalDB, !localGuid.isEmpty else { return false }
         return pinnedTabs.contains { $0.guidInLocalDB == localGuid }
     }
@@ -4301,6 +4314,7 @@ class BrowserState {
         guard let localGuid = tab.guidInLocalDB, !localGuid.isEmpty,
               !Self.isAIChatId(localGuid),
               !Self.isBookmarkGroupSeedGuid(localGuid) else { return nil }
+        if let url = pullRequestURL(owning: tab) { return url }
         if let bookmark = bookmarkManager.bookmark(withGuid: localGuid),
            !bookmark.isFolder,
            let url = bookmark.url, !url.isEmpty {
@@ -6043,7 +6057,7 @@ class BrowserState {
         var result: Set<Int> = []
 
         for tab in tabs where !normalTabOrder.contains(tab.guid) {
-            if tab.isPinned {
+            if tab.isPinned || pullRequestURL(owning: tab) != nil {
                 result.insert(tab.guid)
                 continue
             }
@@ -6161,7 +6175,8 @@ class BrowserState {
             visited.insert(cid)
             if let tab = tabs.first(where: { $0.guid == cid }),
                let localGuid = tab.guidInLocalDB, !localGuid.isEmpty {
-                if openedPinnedGuids.contains(localGuid) || openedBookmarkGuids.contains(localGuid) {
+                if openedPinnedGuids.contains(localGuid) || openedBookmarkGuids.contains(localGuid)
+                    || pullRequestURL(owning: tab) != nil {
                     return cid
                 }
             }

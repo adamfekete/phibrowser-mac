@@ -34,6 +34,7 @@ final class TabAreaContextMenuHelper: NSObject {
             menu.addItem(.separator())
 
             menu.addItem(makeNewFolderItem())
+            if !isHorizontalLayout { menu.addItem(makePullRequestFolderItem()) }
 
             let hasBookmarkableTabs = browserState?.normalTabs.contains { !$0.isLocalPage } ?? false
             menu.addItem(NSMenuItem(
@@ -91,6 +92,7 @@ final class TabAreaContextMenuHelper: NSObject {
         menu.addItem(makeNewTabItem())
         if browserState?.isIncognito != true {
             menu.addItem(makeNewFolderItem())
+            menu.addItem(makePullRequestFolderItem())
         }
         appendActiveSpaceItems(to: menu, includesEditTheme: false)
     }
@@ -115,6 +117,20 @@ final class TabAreaContextMenuHelper: NSObject {
             action: #selector(newFolder),
             keyEquivalent: ""
         ).configured { $0.target = self }
+    }
+
+    private func makePullRequestFolderItem() -> NSMenuItem {
+        NSMenuItem(
+            title: NSLocalizedString("common.tabAreaContextMenu.pullRequestFolderAction", value: "GitHub Pull Requests", comment: "Tab area context menu - Checked item that shows or hides the sidebar folder of the user's GitHub pull requests in this Space"),
+            action: #selector(togglePullRequestFolder),
+            keyEquivalent: ""
+        ).configured { item in
+            item.target = self
+            let isShown = MainActor.assumeIsolated {
+                browserState?.showsPullRequestFolder == true
+            }
+            item.state = isShown ? .on : .off
+        }
     }
 
     /// Active-Space controls, mirroring the Spaces menu / Space right-click.
@@ -179,6 +195,11 @@ final class TabAreaContextMenuHelper: NSObject {
             let untitledName = NSLocalizedString("common.bookmarkFolder.defaultName", value: "Untitled", comment: "Default name for new bookmark folder in root")
             state.bookmarkManager.addFolderWithEditing(title: untitledName, to: nil)
         }
+    }
+
+    @MainActor @objc private func togglePullRequestFolder() {
+        guard let browserState else { return }
+        browserState.pullRequestFolderStore.setShown(!browserState.showsPullRequestFolder, in: browserState.spaceId)
     }
 
     @objc private func bookmarkAllTabs() {

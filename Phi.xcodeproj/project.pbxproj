@@ -816,6 +816,12 @@
 		FBD200012FD0000000000001 /* FeedbackOutbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD200012FD0000000000002 /* FeedbackOutbox.swift */; };
 		FBD200012FD0000000000003 /* FeedbackV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD200012FD0000000000004 /* FeedbackV2.swift */; };
 		FDBA75FD3062F5A52D24B871 /* encryption.pb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40BAF44C72CFEA80E580CDF7 /* encryption.pb.swift */; };
+		AF5000000000000000000002 /* GitHubPullRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5000000000000000000001 /* GitHubPullRequest.swift */; };
+		AF5000000000000000000012 /* GitHubSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5000000000000000000011 /* GitHubSession.swift */; };
+		AF5000000000000000000022 /* PullRequestFolderStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5000000000000000000021 /* PullRequestFolderStore.swift */; };
+		AF5000000000000000000032 /* PullRequestFolderSidebarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5000000000000000000031 /* PullRequestFolderSidebarItem.swift */; };
+		AF5000000000000000000052 /* BrowserState+PullRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5000000000000000000051 /* BrowserState+PullRequest.swift */; };
+		AF5000000000000000000042 /* PullRequestCellViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5000000000000000000041 /* PullRequestCellViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1771,6 +1777,12 @@
 		DC1C00000000000000000005 /* DataCoreImportCheckScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataCoreImportCheckScheduler.swift; sourceTree = "<group>"; };
 		DC1C00000000000000000007 /* DataCoreImportCheckLocalTrigger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataCoreImportCheckLocalTrigger.swift; sourceTree = "<group>"; };
 		DC1C00000000000000000009 /* DataCoreImportCheckLiveInputs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataCoreImportCheckLiveInputs.swift; sourceTree = "<group>"; };
+		AF5000000000000000000001 /* GitHubPullRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubPullRequest.swift; sourceTree = "<group>"; };
+		AF5000000000000000000011 /* GitHubSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubSession.swift; sourceTree = "<group>"; };
+		AF5000000000000000000021 /* PullRequestFolderStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullRequestFolderStore.swift; sourceTree = "<group>"; };
+		AF5000000000000000000031 /* PullRequestFolderSidebarItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullRequestFolderSidebarItem.swift; sourceTree = "<group>"; };
+		AF5000000000000000000051 /* BrowserState+PullRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrowserState+PullRequest.swift"; sourceTree = "<group>"; };
+		AF5000000000000000000041 /* PullRequestCellViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PullRequestCellViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -2562,6 +2574,16 @@
 			path = LayoutSelection;
 			sourceTree = "<group>";
 		};
+		AF5000000000000000000F01 /* LiveFolder */ = {
+			isa = PBXGroup;
+			children = (
+				AF5000000000000000000001 /* GitHubPullRequest.swift */,
+				AF5000000000000000000011 /* GitHubSession.swift */,
+				AF5000000000000000000021 /* PullRequestFolderStore.swift */,
+			);
+			path = LiveFolder;
+			sourceTree = "<group>";
+		};
 		8E8008D62FA1A59800EB24C5 /* TabGroup */ = {
 			isa = PBXGroup;
 			children = (
@@ -3062,6 +3084,7 @@
 				C0D1D0012FEA000000000001 /* SidebarTabListViewController+MultiSelectionDragPreview.swift */,
 				CCBF8F492E6543E800B9A99E /* BookmarkSectionController.swift */,
 				CCBF8F432E653F3400B9A99E /* SidebarItem.swift */,
+				AF5000000000000000000031 /* PullRequestFolderSidebarItem.swift */,
 				D1F600072FD6000000000007 /* SidebarDiffableSnapshotBuilder.swift */,
 				CCBF8F6A2E66A2C300B9A99E /* Views */,
 			);
@@ -3417,6 +3440,7 @@
 				CCEB64CA2E98DD520036C763 /* InsetTableRowView.swift */,
 				CCBF8F4A2E6543E800B9A99E /* SidebarCellViews.swift */,
 				8E5A0C112FB0000100A1B2C3 /* SpaceRootCellView.swift */,
+				AF5000000000000000000041 /* PullRequestCellViews.swift */,
 				F02B00110000000000000001 /* BookmarkFolderIcon.swift */,
 				F19440110000000000000001 /* BookmarkFolderPreview.swift */,
 				376581F82EEA9BB200D3E031 /* BookmarkCellView.swift */,
@@ -3438,6 +3462,7 @@
 				37609CE6305299880098D261 /* MemoryManagement */,
 				CC59CE000001000000000003 /* Space */,
 				AE5ACE000000000000000021 /* AgentSpace */,
+				AF5000000000000000000F01 /* LiveFolder */,
 				8E8008D62FA1A59800EB24C5 /* TabGroup */,
 				CCBF8FA42E69915200B9A99E /* ApplicationState.swift */,
 				D10000000000000000000011 /* BrowserImagePreviewState.swift */,
@@ -3449,6 +3474,7 @@
 				747241560000000000000011 /* TravelBackScene.swift */,
 				747241560000000000000012 /* BrowserState+TravelBack.swift */,
 				C1EA20261102000100000002 /* BrowserState+ClearTabs.swift */,
+				AF5000000000000000000051 /* BrowserState+PullRequest.swift */,
 				5DA06E0759126AC194418552 /* SpaceUndo/PinUndoCommand.swift */,
 				AB447A0759126AC194418552 /* SpaceUndo/ReplaceSavedPageUndoCommand.swift */,
 				5DA06E0759126AC194418553 /* SpaceUndo/SpaceDeletionUndoCommand.swift */,
@@ -4072,6 +4098,7 @@
 				747241560000000000000001 /* TravelBackScene.swift in Sources */,
 				747241560000000000000002 /* BrowserState+TravelBack.swift in Sources */,
 				C1EA20261102000100000001 /* BrowserState+ClearTabs.swift in Sources */,
+				AF5000000000000000000052 /* BrowserState+PullRequest.swift in Sources */,
 				5DA16E0759126AC194418552 /* SpaceUndo/PinUndoCommand.swift in Sources */,
 				AB447B0759126AC194418552 /* SpaceUndo/ReplaceSavedPageUndoCommand.swift in Sources */,
 				5DA16E0759126AC194418553 /* SpaceUndo/SpaceDeletionUndoCommand.swift in Sources */,
@@ -4196,6 +4223,11 @@
 				37C9E68C2F3F322D00353A03 /* Shimmer.swift in Sources */,
 				CCBF8F4E2E6543E800B9A99E /* SidebarCellViews.swift in Sources */,
 				8E5A0C122FB0000100A1B2C3 /* SpaceRootCellView.swift in Sources */,
+				AF5000000000000000000042 /* PullRequestCellViews.swift in Sources */,
+				AF5000000000000000000032 /* PullRequestFolderSidebarItem.swift in Sources */,
+				AF5000000000000000000022 /* PullRequestFolderStore.swift in Sources */,
+				AF5000000000000000000012 /* GitHubSession.swift in Sources */,
+				AF5000000000000000000002 /* GitHubPullRequest.swift in Sources */,
 				CC288A6B2E4F12EC004A6C1C /* SidebarHeaderView.swift in Sources */,
 				5A1D7E1100000000000000A2 /* SidebarTrafficLightsView.swift in Sources */,
 				CC6336032E4EE43200A176DA /* PhiLogging.m in Sources */,

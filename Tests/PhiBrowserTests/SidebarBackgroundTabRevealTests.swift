@@ -23,12 +23,14 @@ final class SidebarTabListHarness {
     /// `ungrouped` plain tabs, then `grouped` tabs in one expanded group "g",
     /// then `trailing` plain tabs. `splitAt` joins that tab and the next into
     /// a split row.
-    init(windowId: Int, ungrouped: Int, grouped: Int = 0, trailing: Int = 0, splitAt: Int? = nil) throws {
+    init(windowId: Int, ungrouped: Int, grouped: Int = 0, trailing: Int = 0, splitAt: Int? = nil,
+         pullRequestFolderStore: PullRequestFolderStore = .shared) throws {
         directory = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         store = LocalStore(account: Account(userID: UUID().uuidString), storeDirectoryURL: directory)
-        state = BrowserState(windowId: windowId, localStore: store, profileId: "Default")
+        state = BrowserState(windowId: windowId, localStore: store, profileId: "Default",
+                             pullRequestFolderStore: pullRequestFolderStore)
         let count = ungrouped + grouped + trailing
         state.tabs = (0..<count).map {
             Tab(guid: windowId * 1000 + $0, url: "data:text/html,\($0)", isActive: $0 == 0,

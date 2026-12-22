@@ -39,6 +39,7 @@ contracts, failure modes and verification entry points. Start with the repositor
 - [Content blocking](content-blocking.md)
 - [URL rules](url-rules.md): routing ownership and App rules for external links
 - [Site memory management](site-memory-management.md)
+- [Pull request folder](pull-request-folder.md): the sidebar's live list of GitHub pull requests, read through the browser profile's own session
 - [Profile-scoped connectors](profile-scoped-connectors.md)
 - [Service broker extension boundary](service-broker-extension-boundary.md)
 - [Agent app info](agent-app-info.md): which Phi build an agent is talking to
